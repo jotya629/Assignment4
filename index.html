@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Application Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background:#f3f4f6;
+    padding:30px;
+}
+
+/* ================= DASHBOARD ================= */
+
+.dashboard{
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.dashboard-card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.05);
+    transition:0.3s;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-4px);
+}
+
+.dashboard-card h3{
+    font-size:16px;
+    margin-bottom:8px;
+}
+
+.dashboard-card p{
+    font-size:26px;
+    font-weight:bold;
+}
+
+/* ================= JOB SECTION ================= */
+
+.jobs-section{
+    background:white;
+    padding:24px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.05);
+}
+
+.section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+}
+
+.section-header h2{
+    font-size:20px;
+}
+
+.job-count{
+    background:#f3f4f6;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:14px;
+}
+
+/* Tabs */
+
+.tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.tab-btn{
+    padding:6px 14px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#f3f4f6;
+    transition:0.2s;
+}
+
+.tab-btn.active{
+    background:#2563eb;
+    color:white;
+}
+
+/* ================= JOB CARDS ================= */
+
+.jobs-container{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+}
+
+.job-card{
+    background:#f9fafb;
+    padding:20px;
+    border-radius:12px;
+    border:1px solid #e5e7eb;
+    transition: all 0.25s ease;
+}
+
+.job-card:hover{
+    transform: translateY(-4px);
+    box-shadow:0 12px 24px rgba(0,0,0,0.08);
+}
+
+.job-card h4{
+    font-size:16px;
+    margin-bottom:4px;
+}
+
+.company{
+    font-size:14px;
+    color:#6b7280;
+    margin-bottom:6px;
+}
+
+.meta{
+    font-size:13px;
+    color:#6b7280;
+    margin-bottom:8px;
+}
+
+.description{
+    font-size:13px;
+    margin-bottom:10px;
+}
+
+/* ===== STATUS BADGE ===== */
+
+.status-badge{
+    display:inline-block;
+    padding:4px 10px;
+    font-size:12px;
+    border-radius:6px;
+    font-weight:600;
+    margin-bottom:12px;
+}
+
+.not-applied{
+    background:#e5e7eb;
+    color:#374151;
+}
+
+.interview-status{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.rejected-status{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.btn-group{
+    display:flex;
+    gap:10px;
+}
+
+.btn{
+    padding:6px 14px;
+    font-size:13px;
+    border-radius:6px;
+    cursor:pointer;
+    border:1px solid transparent;
+    background:white;
+}
+
+.interview{
+    color:#059669;
+    border:1px solid #059669;
+}
+
+.rejected{
+    color:#dc2626;
+    border:1px solid #dc2626;
+}
+
+/* Empty */
+
+.empty{
+    text-align:center;
+    padding:40px;
+    color:#6b7280;
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+    .section-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1 style="margin-bottom:20px;">Job Application Tracker</h1>
+
+<div class="dashboard">
+    <div class="dashboard-card">
+        <h3>Total Jobs</h3>
+        <p id="totalCount">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Interview</h3>
+        <p id="interviewCount">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Rejected</h3>
+        <p id="rejectedCount">0</p>
+    </div>
+</div>
+
+<div class="jobs-section">
+
+    <div class="section-header">
+        <h2>Available Jobs</h2>
+        <span class="job-count" id="tabCount">0 Jobs</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="all">All</button>
+        <button class="tab-btn" data-tab="interview">Interview</button>
+        <button class="tab-btn" data-tab="rejected">Rejected</button>
+    </div>
+
+    <div class="jobs-container" id="jobsContainer"></div>
+
+</div>
+
+<script>
+
+const jobs = [
+{ id:1, position:"React Native Developer", company:"Mobile First Corp", location:"Remote", type:"Full-time", salary:"$130,000 - $175,000", description:"Build cross-platform mobile applications using React Native. Work on products used by millions of users worldwide.", status:"all"}, 
+{ id:2, company:"WebFlow Agency", position:"Web Designer & Developer", location:"Los Angeles, CA", type:"Part-time", salary:"$80,000- $120,000", description:"Create stunning web experiences for high-profile clients. Must have portfolio and experience with modern web design trends.", status:"all"},
+ { id:3, company:"DataViz Solutions", position:"Data Visualization Specialist", location:"Boston, MA", type:"Full-time", salary:"$125,000 - $165,000", description:"Transform complex data into compelling visualizations. Required skills: D3.js, React, and strong analytical thinking.", status:"all"}, 
+ { id:4, company:"CloudFirst Inc", position:"Backend Developer", location:"Seattle, WA", type:"Full-time", salary:"$140,000 - $190,000", description:"Design and maintain scalable backend systems using Python and AWS. Work with modern DevOps practices and cloud infrastructure.", status:"all"},
+{ id:5, company:"Innovation Labs", position:"UI/UX Engineer", location:"Austin, TX ", type:"Full-time", salary:"$110,000 - $150,000", description:"Design and maintain scalable backend systems using Python and AWS. Work with modern DevOps practices and cloud infrastructure.", status:"all"}, 
+{ id:6, company:"MegaCorp Solutions", position:"JavaScript Developer", location:"New York, NY ", type:"Full-time", salary:"$130,000 - $170,00", description:"Build enterprise applications with JavaScript and modern frameworks. We offer competitive compensation, health insurance, and professional development opportunities.", status:"all"}, 
+{ id:7, company:"StartupXYZ", position:"Full Stack Engineer", location:"Remote", type:"Contract", salary:"$120,000 - $160,000", description:"Join our fast-growing startup and work on our core platform. Experience with Node.js and React required. Great benefits and equity package included.", status:"all"},
+{ id:8, company:"TechCorp Industries", position:"Senior Frontend Developer", location:"San Francisco, CA ", type:"Full-time", salary:"$130,000 - $175,000", description:"We are looking for an experienced Frontend Developer to build scalable web applications using React and TypeScript. You will work with a talented team on cutting-edge projects.", status:"all"}
+];
+
+let currentTab="all";
+
+function renderJobs(){
+    const container=document.getElementById("jobsContainer");
+    container.innerHTML="";
+
+    const filtered = jobs.filter(job=>{
+        if(currentTab==="all") return true;
+        return job.status===currentTab;
+    });
+
+    document.getElementById("tabCount").innerText = filtered.length+" Jobs";
+
+    if(filtered.length===0){
+        container.innerHTML=`<div class="empty">
+        <h3>No jobs Available</h3>
+        <p>No jobs found in this category.</p>
+        </div>`;
+        updateDashboard();
+        return;
+    }
+
+    filtered.forEach(job=>{
+
+        let badgeClass="";
+        let badgeText="";
+
+        if(job.status==="all"){
+            badgeClass="not-applied";
+            badgeText="NOT APPLIED";
+        }else if(job.status==="interview"){
+            badgeClass="interview-status";
+            badgeText="INTERVIEW";
+        }else{
+            badgeClass="rejected-status";
+            badgeText="REJECTED";
+        }
+
+        const div=document.createElement("div");
+        div.className="job-card";
+
+        div.innerHTML=`
+        <h4>${job.company}</h4>
+        <div class="company">${job.position}</div>
+        <div class="meta">${job.location} • ${job.type} • ${job.salary}</div>
+        <div class="description">${job.description}</div>
+
+        <div class="status-badge ${badgeClass}">
+            ${badgeText}
+        </div>
+
+        <div class="btn-group">
+            <button class="btn interview" onclick="setStatus(${job.id},'interview')">INTERVIEW</button>
+            <button class="btn rejected" onclick="setStatus(${job.id},'rejected')">REJECTED</button>
+        </div>
+        `;
+
+        container.appendChild(div);
+    });
+
+    updateDashboard();
+}
+
+function setStatus(id,status){
+    const job = jobs.find(j=>j.id===id);
+
+    if(job.status===status){
+        job.status="all";
+    }else{
+        job.status=status;
+    }
+
+    renderJobs();
+}
+
+function updateDashboard(){
+    document.getElementById("totalCount").innerText=jobs.length;
+    document.getElementById("interviewCount").innerText=jobs.filter(j=>j.status==="interview").length;
+    document.getElementById("rejectedCount").innerText=jobs.filter(j=>j.status==="rejected").length;
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab=btn.dataset.tab;
+        renderJobs();
+    });
+});
+
+renderJobs();
+
+</script>
+
+</body>
+</html>
